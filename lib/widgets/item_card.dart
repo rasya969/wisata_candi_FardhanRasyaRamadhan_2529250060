@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../models/candi.dart';
 import '../screens/detail_screen.dart';
 
@@ -11,22 +11,23 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // TODO: 6. Implementasi routing ke DetailScreen
-    return InkWell(
-      onTap: () { 
-        Navigator.push(
-          context, 
-          MaterialPageRoute(
-            builder: (context) => DetailScreen(candi: candi),
-          ),
-        );
-      },
-      child: Card(
-        // TODO: 2. Tetapkan parameter shape, margin, dan elevation
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
-        margin: EdgeInsets.all(4),
-        elevation: 1,
+    return Card(
+      // TODO: 2. Tetapkan parameter shape, margin, dan elevation
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      margin: const EdgeInsets.all(4),
+      elevation: 1,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(15),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => DetailScreen(candi: candi),
+            ),
+          );
+        },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
