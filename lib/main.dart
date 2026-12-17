@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:wisata_candi/screens/signInScreen.dart';
 import 'package:wisata_candi/data/candi_data.dart';
@@ -19,6 +20,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Wisata Candi',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
           iconTheme: IconThemeData(color: Colors.deepPurple),
@@ -52,7 +54,7 @@ class MainApp extends StatelessWidget {
 
 
 class MainScreen extends StatefulWidget {
-  const new({super.key});
+  const MainScreen({super.key});
 
   @override
   State<MainScreen> createState() => _MainScreenState();

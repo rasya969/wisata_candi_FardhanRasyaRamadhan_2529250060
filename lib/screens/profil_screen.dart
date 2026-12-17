@@ -1,7 +1,11 @@
+import 'dart:io';
 import 'package:encrypt/encrypt.dart' as encrypt;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wisata_candi/widgets/edit_fullname_dialog.dart';
+
 
 import '../widgets/profile_info_item.dart';
 
@@ -19,6 +23,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String userName = '';
   int favoriteCandiCount = 0;
   late Color iconColor;
+
+  // Tambahan untuk gambar profil
+  String profileImagePath = '';
+  final ImagePicker picker = ImagePicker();
 
   // Mengambil data pengguna dari SharedPreferences
   Future<void> loadUserData() async {
@@ -92,12 +100,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  // Memuat path gambar  profil
+  Future<void>loadProfileImage() async{
+    final prefs = await SharedPreferences.getInstance();
+    final path = prefs.getString('profile_image_path') ?? '';
+
+    // file tidak kosong dan ada di perangkat
+    if(path.isNotEmpty && await File(path).exists()){
+      if(!mounted)return;
+      setState(() {
+        profileImagePath=path;
+      });
+    }
+  }
+
+  Future<void> getImage(ImageSource source) async {
+    try {
+      final pickedFile = await picker.pickImage(source: source);
+
+      if(pickedFile == null) return;
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('profile_image_path', pickedFile.path);
+
+      if(!mounted) return;
+
+      setState(() {
+        profileImagePath = pickedFile.path;
+      });
+    } catch (e){
+      debugPrint('Gagal mengambil gambar: $e');
+    }
+  }
+
+  void showPicker(){
+    showModalBottomSheet(
+      context: context, 
+      builder: (sheetContext){
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text(
+                "Image Source", 
+                style: TextStyle(
+                  fontWeight: FontWeight.bold)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text("Gallery"),
+              onTap: (){
+                Navigator.of(sheetContext).pop();
+                getImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Camera'),
+              onTap: (){
+                Navigator.of(sheetContext).pop();
+                getImage(ImageSource.camera);
+              },
+            )
+          ],
+        );
+      });
+  }
+
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     loadUserData();
     loadFavoriteCount();
+    loadProfileImage();
   }
 
   // TODO: 5. Implementasi fungsi signIn
@@ -107,6 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // Memuat ulang data setelah kembali dari halaman Sign In
     if (!mounted) return;
     await loadUserData();
+    await loadProfileImage();
   }
 
   // TODO: 6. Implementasi fungsi signOut
@@ -117,6 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await prefs.setString('fullname', '');
     await prefs.setString('username', '');
     await prefs.setString('password', '');
+    await prefs.remove('profile_image_path');
 
     setState(() {
       isSignedIn = false;
@@ -204,16 +283,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             shape: BoxShape.circle,
                           ),
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 50,
-                            backgroundImage: AssetImage(
-                              'images/placeholder_image.png',
-                            ),
+                            backgroundImage: profileImagePath.isNotEmpty? FileImage(File(profileImagePath)) as ImageProvider : const AssetImage('images/placeholder_image.png')
                           ),
                         ),
                         if (isSignedIn)
                           IconButton(
-                            onPressed: () {},
+                            onPressed: showPicker,
                             icon: Icon(
                               Icons.camera_alt,
                               color: Colors.deepPurple[50],
